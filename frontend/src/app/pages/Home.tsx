@@ -93,7 +93,7 @@ function Landing() {
               {[0, 1, 2, 3].map((i) => (
                 <picture key={i}>
                   <source media="(max-aspect-ratio: 9/10)" srcSet={`/home/m${i}.webp`} />
-                  <img data-still src={`/home/d${i}.webp`} alt="" decoding="async" fetchPriority={i ? 'low' : 'high'} />
+                  <img data-still src={`/home/d${i}.webp`} srcSet={`/home/d${i}.webp 1440w, /home/d${i}-hd.webp 2880w`} sizes="100vw" alt="" decoding="async" fetchPriority={i ? 'low' : 'high'} />
                 </picture>
               ))}
             </div>

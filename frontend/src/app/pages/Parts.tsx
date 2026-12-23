@@ -86,7 +86,7 @@ export default function Parts() {
   return (
     <div className={`home dark parts${status === 'live' ? ' live' : ''}${part ? ' picked' : ''}`}>
       <canvas ref={canvasRef} role="img" aria-label="A concept car. Tap a part or use the buttons to see its services." />
-      {status === 'failed' && <img className="car-photo" src="/home/parts.webp" alt="A concept car" width={1293} height={845} />}
+      {status === 'failed' && <img className="car-photo" src="/home/parts.webp" srcSet="/home/parts.webp 1100w, /home/parts-hd.webp 2100w" sizes="(max-width: 812px) 128vw, 1040px" alt="A concept car" width={2100} height={1372} />}
       <header>
         <div className="wrap">
           <Link className="logo" to="/"><Logo /></Link>
