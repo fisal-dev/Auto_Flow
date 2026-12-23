@@ -7,7 +7,10 @@
   "type": "commonjs",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node index.js",
+    "test": "node --test test/api.test.js",
+    "test:email": "node scripts/test-email.js",
+    "test:atlas": "node scripts/test-atlas.js",
     "dev": "nodemon --watch .env --watch . index.js",
     "build": "echo \"No build step required for backend\""
   },
@@ -24,7 +27,7 @@
     "mongodb": "^7.2.0",
     "mongoose": "^9.6.2",
     "multer": "^1.4.5-lts.1",
-    "nodemailer": "^8.0.7",
+    "nodemailer": "^11.1.0",
     "stripe": "^22.1.1",
     "vehicle-maintenance-tracker": "file:.."
   },

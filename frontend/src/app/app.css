@@ -1,0 +1,98 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face { font-family: Archivo; src: url(/home/archivo.woff2) format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+
+:root { --bg:#F2F2F7; --card:#fff; --ink:#1C1C1E; --ink2:#636368; --line:#C6C6C8; --track:#E4E4EA; --seg:#fff; --tint:#B23C0A; --ok:#1B6E37; --warn:#8A5300; --info:#1D4E9E; --hero:#1C1C1E; --pill:#F1F1F4; --glass:rgba(255,255,255,.9); --edge:rgba(0,0,0,.08); --hot:#B23C0A; --on-hot:#fff; --glow:#fff; color-scheme:light }
+/* The same dark showroom as the home page. */
+.dark { --bg:#08090b; --card:#13151b; --ink:#f4f5f7; --ink2:#a6abb5; --line:#2e323c; --track:#1b1e26; --seg:#353a46; --tint:#ff8a57; --ok:#6fe0a3; --warn:#FFB340; --info:#7CC0FF; --hero:#13161d; --pill:#242833; --glass:rgba(13,15,19,.82); --edge:#ffffff17; --hot:#ff6a2b; --on-hot:#190800; --glow:#1c212b; color-scheme:dark }
+
+@layer base {
+  body { @apply bg-bg font-sans text-ink antialiased; }
+  .dark body { background: radial-gradient(90% 460px at 50% 0, var(--glow), transparent) no-repeat, var(--bg); }
+  h1 { @apply text-[30px] font-extrabold leading-[1.05] tracking-tight lg:text-[40px]; font-stretch: 125%; text-wrap: balance; }
+  h2 { @apply text-[20px] font-extrabold tracking-tight lg:text-[22px]; font-stretch: 118%; }
+  :focus-visible { outline: 3px solid var(--tint); outline-offset: 2px; }
+}
+
+@layer components {
+  .btn { @apply inline-flex h-12 items-center justify-center gap-2 rounded-full px-6 text-[15px] font-semibold transition-[transform,opacity,background-color] duration-150 ease-out active:scale-[.97] disabled:opacity-50 disabled:active:scale-100; }
+  .btn-primary { @apply btn; background: var(--hot); color: var(--on-hot); }
+  .btn-quiet { @apply btn bg-track text-ink; }
+  .btn-text { @apply btn h-11 px-4 text-tint; }
+  .card { @apply rounded-[22px] bg-card; }
+  .dark .card { box-shadow: inset 0 0 0 1px var(--edge); }
+  .dark .btn-quiet { box-shadow: inset 0 0 0 1px var(--edge); }
+  .stage-glow { background-image: radial-gradient(75% 60% at 50% 70%, #262d3a, transparent 75%); }
+  .input { @apply h-12 w-full rounded-[14px] border border-line bg-card px-3.5 text-base text-ink; }
+  .label { @apply flex flex-col gap-1.5 text-sm text-ink2; }
+}
+
+.shadow-lift { box-shadow: 0 14px 30px -22px rgba(0,0,0,.45); }
+@media (hover: hover) and (pointer: fine) { .lift:hover { transform: translateY(-3px); } .btn:hover:not(:disabled) { filter: brightness(1.08); } }
+.lift { transition: transform 200ms cubic-bezier(.23,1,.32,1); }
+.lift:active { transform: scale(.99); }
+
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes pop { from { opacity: 0; transform: translateY(10px); filter: blur(4px); } }
+.rise { animation: rise 460ms cubic-bezier(.23,1,.32,1) both; }
+.pop { animation: pop 420ms cubic-bezier(.23,1,.32,1) both; }
+
+/* Sheets and dialogs: bottom sheet on a phone; side panel or centred box on a desktop. */
+dialog.sheet, dialog.box { margin: 0; padding: 0; border: 0; color: var(--ink); background: var(--bg); position: fixed; overflow: auto;
+  transition: transform 420ms cubic-bezier(.32,.72,0,1), opacity 240ms ease, overlay 420ms allow-discrete, display 420ms allow-discrete; }
+.dark dialog.sheet, .dark dialog.box { box-shadow: 0 0 0 1px var(--edge); }
+dialog::backdrop { background: rgba(0,0,0,.6); transition: opacity 320ms ease, overlay 420ms allow-discrete, display 420ms allow-discrete; }
+dialog.sheet { inset: auto 0 0 0; width: 100%; max-width: 100%; max-height: 92dvh; border-radius: 28px 28px 0 0; transform: translateY(100%); }
+dialog.box { inset: 0; margin: auto; width: min(440px, calc(100% - 24px)); height: fit-content; max-height: calc(100dvh - 24px); border-radius: 28px; opacity: 0; transform: translateY(16px) scale(.96); }
+dialog.sheet[open] { transform: none; }
+dialog.box[open] { opacity: 1; transform: none; }
+@starting-style { dialog.sheet[open] { transform: translateY(100%); } dialog.box[open] { opacity: 0; transform: translateY(16px) scale(.96); } dialog[open]::backdrop { opacity: 0; } }
+@media (min-width: 1024px) {
+  dialog.sheet { inset: 12px 12px 12px auto; width: 440px; height: calc(100dvh - 24px); max-height: none; border-radius: 32px; transform: translateX(110%); }
+  dialog.sheet[open] { transform: none; }
+  @starting-style { dialog.sheet[open] { transform: translateX(110%); } }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+}
+
+/* Dropdowns. The open list is drawn to match where the browser allows it; elsewhere the device's own dark list opens. */
+select.input { appearance: none; cursor: pointer; padding-right: 2.5rem; transition: border-color 150ms;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23a6abb5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 1rem center; }
+@media (hover: hover) { select.input:hover { border-color: var(--ink2); } }
+@supports (appearance: base-select) {
+  select.input, select.input::picker(select) { appearance: base-select; }
+  select.input { display: flex; align-items: center; }
+  select.input::picker-icon { display: none; }
+  select.input:open { border-color: var(--hot); }
+  select.input selectedcontent, select.input { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  select.input::picker(select) { margin-block: 6px; min-width: anchor-size(width); max-height: min(330px, 60dvh); overflow-y: auto; padding: 6px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); color: var(--ink);
+    box-shadow: 0 24px 60px -16px #000; scrollbar-width: thin; opacity: 0; transform: translateY(-6px); transition: opacity 160ms ease, transform 200ms cubic-bezier(.23,1,.32,1), overlay 200ms allow-discrete, display 200ms allow-discrete; }
+  select.input:open::picker(select) { opacity: 1; transform: none; }
+  @starting-style { select.input:open::picker(select) { opacity: 0; transform: translateY(-6px); } }
+  select.input option { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 12px; font-size: 16px; cursor: pointer; }
+  select.input option:hover, select.input option:focus-visible { background: var(--track); outline: none; }
+  select.input option:checked { color: var(--tint); font-weight: 600; }
+  select.input option::checkmark { order: 1; margin-left: auto; content: "✓"; }
+}
+
+/* Tick boxes in the page's own colours. */
+.tick { appearance: none; flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 8px; border: 2px solid #6d7482; transition: background-color 150ms, border-color 150ms; cursor: pointer; }
+.tick::after { content: ""; width: 12px; height: 7px; border: solid var(--on-hot); border-width: 0 0 2.5px 2.5px; transform: translateY(-2px) rotate(-45deg) scale(.4); opacity: 0; transition: transform 160ms cubic-bezier(.23,1,.32,1), opacity 120ms; }
+.tick:checked { background: var(--hot); border-color: var(--hot); }
+.tick:checked::after { opacity: 1; transform: translateY(-2px) rotate(-45deg); }
+
+/* An Indian number plate: raised black characters inside a pressed black border, with the blue mark on the left. */
+.plate { --s: 1rem; display: inline-flex; align-items: center; gap: calc(var(--s) * .45); padding: calc(var(--s) * .36) calc(var(--s) * .7) calc(var(--s) * .36) calc(var(--s) * .5); border-radius: calc(var(--s) * .38); color: #14161a; font-size: var(--s);
+  background: linear-gradient(180deg, #fff, #eceded); box-shadow: inset 0 0 0 calc(var(--s) * .1) #fdfdfd, inset 0 0 0 calc(var(--s) * .2) #14161a, 0 1px 2px #0006; }
+.plate-big { --s: clamp(1.5rem, 1.2rem + 1vw, 1.9rem); box-shadow: inset 0 0 0 calc(var(--s) * .1) #fdfdfd, inset 0 0 0 calc(var(--s) * .18) #14161a, 0 10px 24px -10px #000c; }
+.plate-mark { display: flex; flex-direction: column; align-items: center; gap: calc(var(--s) * .1); color: #1d4e9e; font-size: calc(var(--s) * .38); font-weight: 800; line-height: 1; letter-spacing: .04em; }
+.plate-mark i { width: calc(var(--s) * .52); height: calc(var(--s) * .52); border-radius: 50%; border: calc(var(--s) * .06) solid #1d4e9e;
+  background: repeating-conic-gradient(#1d4e9e 0 5deg, transparent 5deg 30deg); }
+.plate-number { white-space: nowrap; font-size: calc(var(--s) * 1.3); font-weight: 750; font-stretch: 78%; line-height: 1.1; letter-spacing: .055em; text-shadow: 0 1px 0 #fff, 0 -.5px 0 #0004; }
+
+/* Razorpay's window is a light page. In a dark page the browser would paint solid white behind it. */
+.razorpay-container iframe { color-scheme: light; }

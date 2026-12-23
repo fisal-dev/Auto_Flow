@@ -1,57 +1,107 @@
-# AutoFlow — Vehicle Maintenance Tracker
+<p align="center"><img src="docs/logo.png" alt="AutoFlow" width="360"></p>
 
-A full stack MERN platform for tracking vehicle maintenance, fuel, expenses and service bookings, with separate dashboards for customers, owners, managers and admins.
+# AutoFlow
+
+Book a car or bike service at a garage, and follow the job until it is ready.
+
+The garages and people in the sample data are made up.
 
 **Live:** https://auto-flow-810.pages.dev
+**Case study:** [docs/CASE-STUDY.md](docs/CASE-STUDY.md)
 
-## Features
-- **Vehicles:** add and manage vehicles, view per-vehicle details and history
-- **Maintenance and upcoming services:** log service records and track what is due next
-- **Fuel and expenses:** fuel consumption logs, expense reports and performance analytics with charts
-- **Service centers:** browse centers and book service; a garage console for the people running them
-- **Complaints:** customers raise complaints and admins resolve them
-- **Notifications:** in-app notifications and email (password reset, alerts)
-- **Payments:** Stripe checkout for paid services
-- **Role-based access:** `customer`, `owner`, `manager` and `admin`, enforced with JWT auth middleware
-- **Admin tools:** user management, store management and complaint resolution
-- **Light and dark theme**, responsive layout
+![Home page](docs/screenshots/home.jpg)
 
-## Stack
-| Layer | Tech |
+## Try it
+
+Open the sign-in page and press **Try as a customer**, or switch to the garage owner from the bar at the top. Everyone shares the demo accounts, and the data resets once a day.
+
+## What it does
+
+**For customers**
+- Pick a garage, a service and a time.
+- Or tap a part of a 3D car to book the service for it.
+- Follow the job: requested, accepted, in progress, done, paid.
+- Approve or decline extra work, with the garage's photo of the problem.
+- See past service and a reminder six months after the last engine service.
+- Rate a garage after a paid job.
+
+**For garages**
+- A desk that shows today's jobs by stage.
+- Walk-in bookings and a walk-in code customers can scan.
+- Ask the customer before doing extra work.
+- Record cash, or take online payment through Razorpay (test mode only).
+- Owners can edit services and prices and add managers.
+
+**For the admin**
+- Approve or reject new garages.
+
+## Screens
+
+| Booking | Garage desk |
 |---|---|
-| Frontend | React 19, Vite, Redux Toolkit, TanStack Query, React Router, Formik + Yup, Recharts, Bootstrap, Framer Motion |
-| Backend | Node.js, Express, Mongoose (MongoDB), JWT, bcryptjs, Helmet, express-rate-limit, Multer |
-| Services | Stripe (payments), Supabase and Cloudinary (file storage), Nodemailer (email) |
+| ![A booking with a question from the garage](docs/screenshots/booking.jpg) | ![The garage desk](docs/screenshots/desk.jpg) |
 
-## Project structure
-```
-backend/    Express API (routes, controllers, models, middleware)
-frontend/   React app (pages, components, store)
-```
-The API is mounted at `/api/v1` and rate limited under `/api`.
+| Garages | Tap a part |
+|---|---|
+| ![List of garages](docs/screenshots/garages.jpg) | ![3D car with service parts](docs/screenshots/services.jpg) |
 
-## Run locally
-Requires Node.js 20+ and a MongoDB database.
+## Built with
+
+| Layer | Tools |
+|---|---|
+| Frontend | React 19, TypeScript (strict), Vite, Tailwind CSS, React Router, three.js |
+| Backend | Node.js, Express 4, Mongoose 9, MongoDB Atlas |
+| Payments and email | Razorpay (test mode), Brevo or SMTP |
+| Hosting | Cloudflare Pages (site), Render (API) |
+
+## Run it locally
+
+You need Node.js 20 or newer and a MongoDB database (a free Atlas cluster works).
 
 ```bash
+npm install
 npm run install-all
-cp backend/.env.example backend/.env
-cp frontend/.env.example frontend/.env
-# fill in the values in both .env files
+cp backend/.env.example backend/.env    # then fill it in
 npm run dev
 ```
-This starts the API and the Vite dev server together.
 
-### Environment variables
-Backend (`backend/.env`): `PORT`, `CLIENT_URL`, `FRONTEND_URL`, `MONGODB_URI`, `JWT_SECRET`, `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `SUPABASE_URL`, `SUPABASE_KEY`, `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USER`, `EMAIL_PASS`, `EMAIL_FROM`.
-Frontend (`frontend/.env`): `VITE_API_BASE_URL`.
+The site runs at http://localhost:8080 and the API at http://localhost:3000/api/v1.
 
-Use Stripe **test** keys while developing. Never commit `.env` files.
+To make yourself an admin, sign up on the site, then run this in `backend`:
 
-## Build
 ```bash
-npm run build
+node scripts/make-admin.js you@example.com
 ```
 
+## Settings
+
+`backend/.env` (see `backend/.env.example`):
+
+| Name | Needed for |
+|---|---|
+| `MONGODB_URI` | The database. Required. |
+| `PORT` | Set to `3000` for local use. |
+| `FRONTEND_URL` | The site's address, so the API accepts its requests. |
+| `BREVO_API_KEY`, or `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USER`, `EMAIL_PASS` | Password reset, booking and garage approval emails. |
+| `EMAIL_FROM` | The sender address. |
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Online payment. Test keys only (`rzp_test_`). |
+| `RAZORPAY_WEBHOOK_SECRET` | Optional, for the payment webhook on a deployed API. |
+
+For a deployed site, set `VITE_API_BASE_URL` to the API address when building the frontend.
+
+Never commit `.env` files.
+
+## Tests
+
+In `backend`:
+
+- `npm test` runs the API tests. Set `MONGODB_TEST_URI` to a throwaway database with "test" in its name first.
+- `npm run test:atlas` runs them against your Atlas cluster.
+
+## Credits
+
+3D car model: "Car Concept" by Eric Chadwick, © 2024 Darmstadt Graphics Group GmbH, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), changed for this project.
+
 ## Contact
+
 Fisal Khan · fisalkhan.dev@gmail.com · https://www.linkedin.com/in/fisalkhan/
