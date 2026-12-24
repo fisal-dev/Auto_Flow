@@ -2,7 +2,9 @@
 html.on-home, html.on-home body { background: #08090b; }
 .home { --hbg:#08090b; --line:#ffffff17; --hink:#f4f5f7; --dim:#a6abb5; --hot:#ff6a2b; --out:cubic-bezier(.22,1,.36,1); color-scheme: dark; background: var(--hbg); color: var(--hink); font: 400 16px/1.55 Archivo, system-ui, sans-serif; overflow-x: clip; }
 .home .wrap { width: min(1200px, 100% - 40px); margin-inline: auto; }
-.home header { position: fixed; inset: 0 0 auto; z-index: 5; padding: max(14px, env(safe-area-inset-top)) 0 14px; background: linear-gradient(#08090b 72%, #08090b00); }
+.home header { position: fixed; inset: 0 0 auto; z-index: 5; padding: max(14px, env(safe-area-inset-top)) 0 14px; background: #08090b; }
+/* Solid behind the menu, so headings never show through it; only the strip below fades. */
+.home header::after { content: ""; position: absolute; inset: 100% 0 auto; height: 22px; background: linear-gradient(#08090b, #08090b00); pointer-events: none; }
 .home header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .home .logo { display: inline-flex; align-items: center; min-height: 44px; font-weight: 800; font-stretch: 125%; font-size: 19px; }
 .home nav { display: flex; gap: 8px; font-size: 14px; }
@@ -72,7 +74,8 @@ html.on-home, html.on-home body { background: #08090b; }
 .home .close img { display: block; width: min(1240px, 100%); height: auto; margin: 20px auto 0; -webkit-mask: linear-gradient(transparent, #000 14%, #000 74%, transparent), linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); mask: linear-gradient(transparent, #000 14%, #000 74%, transparent), linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); -webkit-mask-composite: source-in; mask-composite: intersect; }
 .home .close .acts { justify-content: center; }
 .home footer { margin-top: 8px; font-size: 12px; color: #7d828c; }
-.home footer a { display: inline-block; padding: 14px 12px 14px 0; text-decoration: underline; }
+.home footer { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 22px; font-size: 14px; }
+.home footer a { display: inline-block; padding: 14px 0; text-decoration: underline; }
 @media (max-width: 860px) {
   .home .split { grid-template-columns: 1fr; gap: 36px; }
   .home .panel.step { align-items: flex-end; }

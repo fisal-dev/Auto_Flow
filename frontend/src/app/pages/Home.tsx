@@ -156,7 +156,7 @@ function Landing() {
             <div className="acts"><Link className="hbtn hot" to="/garages">Find a garage</Link><Link className="hbtn" to="/services">Book by car part</Link></div>
           </div>
           <img src="/home/close.webp" srcSet="/home/close-m.webp 1100w, /home/close.webp 2400w" sizes="(max-width: 1240px) 100vw, 1240px" alt="" width={2400} height={1200} loading="lazy" decoding="async" />
-          <footer><a href="/credits.html">Credits</a></footer>
+          <footer><a href="https://fisalkhan.pages.dev/" target="_blank" rel="noopener">Designed and built by Fisal Khan</a><a href="/credits.html">Credits</a></footer>
         </section>
       </main>
     </div>

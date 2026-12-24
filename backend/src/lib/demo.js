@@ -14,13 +14,17 @@ const { event } = require('./timeline');
 const SAMPLE_PHOTO = require('./demo-photo');
 
 const DAY = 24 * 60 * 60 * 1000;
+const HOUR = DAY / 24;
+const IST = 5.5 * HOUR;
+/** A clock time in India, counted in whole days from today, wherever the server runs. */
+const slot = (days, hour) => new Date(Math.floor((Date.now() + IST) / DAY) * DAY - IST + days * DAY + hour * HOUR);
 // ".invalid" can never receive mail, and nobody can sign up with it.
 const DOMAIN = '@demo.autoflow.invalid';
 // Not a real state code, so the demo points to no place, and nobody else can register one.
 const PLATE_PREFIX = 'AB12DEM';
 
 // Raise this when the sample data changes, so an existing demo is rebuilt without waiting a day.
-const VERSION = 6;
+const VERSION = 7;
 const State = model('DemoState', new Schema({ _id: String, seededAt: Date, version: Number }));
 
 // Fixed ids, so links and walk-in QR codes keep working after a reset.
@@ -105,37 +109,40 @@ async function seed() {
 
   const [shree, torque, wheels] = GARAGES;
   // Plausible times for how each sample job got to where it is.
-  const history = (status, days) => {
-    const steps = ['requested', 'accepted', 'in_progress', 'done', 'paid'];
-    const reached = steps.slice(0, steps.indexOf(status) + 1);
-    const end = Date.now() + Math.min(days, 0) * DAY;
-    return reached.map((kind, i) => ({ kind, at: new Date(end - (reached.length - i) * 25 * 60 * 1000) }));
+  // Booked the day before, started at the booked time.
+  const OFFSET = { requested: -20 * HOUR, accepted: -19.5 * HOUR, in_progress: 0.2 * HOUR, done: 2 * HOUR, paid: 2.4 * HOUR };
+  const history = (status, at) => {
+    const steps = Object.keys(OFFSET);
+    return steps.slice(0, steps.indexOf(status) + 1).map((kind) => ({ kind, at: new Date(at.getTime() + OFFSET[kind]) }));
   };
-  const job = (garage, car, index, status, days, who) => {
+  const job = (garage, car, index, status, days, hour, who) => {
+    // Work that has started must have started already: before that hour, it is yesterday's. A booking still to come is the next one.
+    let at = slot(days, hour);
+    if (status === 'accepted' ? at < Date.now() : at.getTime() + OFFSET[status] > Date.now()) at = slot(days + (status === 'accepted' ? 1 : -1), hour);
     const { name, pricePaise, category } = garage.services[index];
     const open = !['paid', 'cancelled'].includes(status);
     return Job.create({
       garageId: garage._id, vehicleId: car._id, service: name, category, pricePaise, status,
-      scheduledFor: new Date(Date.now() + days * DAY),
+      scheduledFor: at,
       ...(who ? { walkIn: { name: who } } : { customerId: mine }),
       ...(open && { openKey: `${garage._id}:${car.id}` }),
-      ...(status === 'paid' && { paidAt: new Date(Date.now() + days * DAY), paidBy: 'cash' }),
-      timeline: history(status, days),
+      ...(status === 'paid' && { paidAt: new Date(at.getTime() + OFFSET.paid), paidBy: 'cash' }),
+      timeline: history(status, at),
     });
   };
   // The demo customer's live job: in the workshop, with a question waiting for an answer.
-  const live = await job(shree, swift, 0, 'in_progress', 0);
+  const live = await job(shree, swift, 0, 'in_progress', 0, 10);
   const extra = { _id: oid(40), title: 'Front brake pads are worn out', pricePaise: 180000, hasPhoto: true };
   await Photo.create({ _id: extra._id, jobId: live._id, data: Buffer.from(SAMPLE_PHOTO, 'base64') });
   await Job.updateOne({ _id: live._id }, { $push: { extras: extra, timeline: event('extra_asked', extra.title) } });
-  await job(wheels, activa, 0, 'done', -1);
-  await job(shree, swift, 1, 'paid', -20);
+  await job(wheels, activa, 0, 'done', -1, 11);
+  await job(shree, swift, 1, 'paid', -20, 16);
   // Nearly six months old, so the demo shows a reminder, and rated so one garage shows stars.
-  const older = await job(torque, swift, 0, 'paid', -170);
+  const older = await job(torque, swift, 0, 'paid', -170, 9.5);
   await Job.updateOne({ _id: older._id }, { rating: 4 });
-  await job(shree, i20, 2, 'in_progress', 0, 'Rahul');
-  await job(shree, nexon, 0, 'accepted', 0, 'Priya');
-  await job(shree, city, 1, 'done', 0, 'Imran');
+  await job(shree, i20, 2, 'in_progress', 0, 11.5, 'Rahul');
+  await job(shree, nexon, 0, 'accepted', 0, 16, 'Priya');
+  await job(shree, city, 1, 'done', 0, 9, 'Imran');
 }
 
 let running = null;
