@@ -51,7 +51,7 @@ Open the sign-in page and press **Try as a customer**, or switch to the garage o
 |---|---|
 | Frontend | React 19, TypeScript (strict), Vite, Tailwind CSS, React Router, three.js |
 | Backend | Node.js, Express 4, Mongoose 9, MongoDB Atlas |
-| Payments and email | Razorpay (test mode), Brevo or SMTP |
+| Payments and email | Razorpay (test mode), Gmail, Brevo or SMTP |
 | Hosting | Cloudflare Pages (site), Render (API) |
 
 ## Run it locally
@@ -82,8 +82,8 @@ node scripts/make-admin.js you@example.com
 | `MONGODB_URI` | The database. Required. |
 | `PORT` | Set to `3000` for local use. |
 | `FRONTEND_URL` | The site's address, so the API accepts its requests. |
-| `BREVO_API_KEY`, or `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USER`, `EMAIL_PASS` | Password reset, booking and garage approval emails. |
-| `EMAIL_FROM` | The sender address. |
+| `GMAIL_SCRIPT_URL` and `GMAIL_SCRIPT_SECRET`, or `BREVO_API_KEY`, or `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USER`, `EMAIL_PASS` | Password reset, booking and garage approval emails. |
+| `EMAIL_FROM` | The sender address, for Brevo and SMTP. |
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Online payment. Test keys only (`rzp_test_`). |
 | `RAZORPAY_WEBHOOK_SECRET` | Optional, for the payment webhook on a deployed API. |
 

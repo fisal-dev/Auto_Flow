@@ -1,7 +1,7 @@
 // The look of every AutoFlow email. Tables and inline styles, because mail apps ignore most other CSS.
 const site = () => (process.env.FRONTEND_URL || '').replace(/\/+$/, '');
-// Gmail does not show pictures from the site's free pages.dev address, so emails load them from a public
-// copy of this repository. The address names one commit: if a picture changes, put the new commit here.
+// A public copy of the pictures. mail.js packs them inside the email where the sender allows it.
+// The address names one commit: if a picture changes, put the new commit here and copy the file to email-images.
 const PICTURES = 'https://cdn.jsdelivr.net/gh/fisal-dev/auto_flow@27782a0/frontend/public';
 const rupees = (paise) => `₹${(paise / 100).toLocaleString('en-IN')}`;
 const when = (date) => date.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
@@ -59,4 +59,4 @@ ${note ? `<p style="margin:18px 0 0;${FONT};font-size:14px;line-height:21px;colo
   return { text, html };
 }
 
-module.exports = { render, rupees, when, plate };
+module.exports = { PICTURES, render, rupees, when, plate };
