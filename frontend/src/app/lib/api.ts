@@ -1,6 +1,7 @@
-import { watch } from './waking';
+import { send } from './waking';
 
 const BASE: string = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:3000/api/v1';
+const HEALTH = new URL('/health', BASE).href;
 const KEY = 'autoflow.token';
 
 export class ApiError extends Error {
@@ -31,14 +32,14 @@ export async function api<T = void>(path: string, options: { method?: string; bo
   const auth = token.get();
   let res: Response;
   try {
-    res = await watch(fetch(BASE + path, {
+    res = await send(BASE + path, {
       method: options.method ?? (options.body === undefined ? 'GET' : 'POST'),
       headers: {
         ...(options.body !== undefined && { 'Content-Type': 'application/json' }),
         ...(auth && { Authorization: `Bearer ${auth}` }),
       },
       body: options.body === undefined ? undefined : JSON.stringify(options.body),
-    }));
+    }, HEALTH);
   } catch {
     throw new ApiError(0, 'We can’t reach AutoFlow. Check your internet connection and try again.');
   }
