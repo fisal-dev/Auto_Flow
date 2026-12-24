@@ -4,6 +4,7 @@ import { garageLook, side } from '../art';
 import { drawsFast } from '../lib/graphics';
 import { api } from '../lib/api';
 import { useLoad } from '../lib/hooks';
+import { useWaking } from '../lib/waking';
 import { useSession } from '../lib/session';
 import type { Garage } from '../lib/types';
 import { createTour } from '../home/tour';
@@ -70,6 +71,7 @@ function Landing() {
 
   const pick = (hex: string) => { chosen.current = hex; setPaint(hex); scene.current?.setPaint(hex); };
   const garages = data?.garages.slice(0, 3);
+  const waking = useWaking();
 
   return (
     <div className={live ? 'home dark live' : 'home dark'}>
@@ -123,6 +125,7 @@ function Landing() {
           <div className="wrap">
             <div className="head"><h2>Choose a garage</h2><Link className="hbtn" to="/garages">See all garages</Link></div>
             {garages && garages.length === 0 && <p>No garages yet. Run one? Add it and it appears here once approved.</p>}
+            {waking && !data && <p role="status">Waking up the server. This can take a minute.</p>}
             {error && !data && <p role="status">The list isn’t loading right now. Open “See all garages” to try again.</p>}
             <ul>
               {garages?.map((g, i) => (

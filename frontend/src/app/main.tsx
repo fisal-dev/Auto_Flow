@@ -2,6 +2,7 @@ import { StrictMode, useEffect, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Link, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { SessionProvider, useSession } from './lib/session';
+import { useWaking } from './lib/waking';
 import { Empty, ErrorNote, Loading, Page, SignInPrompt } from './ui';
 import { DEMO_HOME, useDemo, type DemoRole } from './ui/demo';
 import Home from './pages/Home';
@@ -78,6 +79,11 @@ function Private({ note, children }: { note: string; children: ReactNode }) {
   return user ? children : <Page title="Sign in" narrow><SignInPrompt note={note} /></Page>;
 }
 
+function WakingNote() {
+  const waking = useWaking();
+  return <div role="status" className="waking" data-on={waking || undefined}>{waking && 'Waking up the server. This can take a minute.'}</div>;
+}
+
 function App() {
   const { ready, offline, refresh, user } = useSession();
   const { pathname } = useLocation();
@@ -108,6 +114,8 @@ function App() {
           <Route path="*" element={<Page title="Page not found" narrow><Empty title="Nothing here" note="The address may be mistyped."><Link className="btn-primary" to="/garages">See garages</Link></Empty></Page>} />
         </Routes>
       )}
+      {/* The home page says it next to its garage list instead. */}
+      {pathname !== '/' && <WakingNote />}
     </>
   );
 }

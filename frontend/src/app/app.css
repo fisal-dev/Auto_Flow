@@ -96,3 +96,9 @@ select.input { appearance: none; cursor: pointer; padding-right: 2.5rem; transit
 
 /* Razorpay's window is a light page. In a dark page the browser would paint solid white behind it. */
 .razorpay-container iframe { color-scheme: light; }
+
+/* Shown on any page while the sleeping server starts. */
+.waking { position: fixed; z-index: 20; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); width: max-content; max-width: calc(100vw - 32px); padding: 14px 20px; border-radius: 18px; background: #22252e; color: #f4f5f7; font-size: 15px; font-weight: 600; text-align: center; box-shadow: 0 12px 32px #000a; pointer-events: none; opacity: 0; visibility: hidden; transform: translate(-50%, 12px); transition: opacity 200ms, transform 200ms cubic-bezier(.23,1,.32,1), visibility 200ms; }
+.waking[data-on] { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+body:has(.parts) .waking { top: 208px; bottom: auto; }
+@media (prefers-reduced-motion: reduce) { .waking { transform: translate(-50%, 0); transition: opacity 200ms; } }
