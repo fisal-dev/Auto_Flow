@@ -83,7 +83,7 @@ function Landing() {
             <Link className="hbtn wide" to="/garages">Garages</Link>
             <Link className="hbtn" to="/services">Services</Link>
             {user?.demo
-              ? <button type="button" className="hbtn" onClick={() => void signOut()}>Leave demo</button>
+              ? <button type="button" className="hbtn" aria-label="Leave demo" onClick={() => void signOut()}>Leave<span className="more">&nbsp;demo</span></button>
               : <Link className="hbtn" to={user ? '/account' : '/sign-in'}>{user ? 'Account' : 'Sign in'}</Link>}
           </nav>
         </div>
