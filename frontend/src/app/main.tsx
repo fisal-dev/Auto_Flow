@@ -2,6 +2,7 @@ import { StrictMode, useEffect, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Link, NavLink, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { SessionProvider, useSession } from './lib/session';
+import { useShownLocation } from './lib/shown';
 import { useWaking } from './lib/waking';
 import { Empty, ErrorNote, Loading, Page, SignInPrompt } from './ui';
 import { DEMO_HOME, useDemo, type DemoRole } from './ui/demo';
@@ -40,7 +41,7 @@ function Nav() {
   return (
     <>
       <a href="#main" className="btn-primary sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-30">Skip to content</a>
-      <header className="sticky top-0 z-20 border-b border-[color:var(--edge)] bg-glass backdrop-blur">
+      <header className="site-head sticky top-0 z-20 border-b border-[color:var(--edge)] bg-glass backdrop-blur">
         <div className="mx-auto flex h-16 max-w-[1264px] items-center justify-between gap-4 px-4 md:px-8 lg:h-[76px]">
           <Link to="/" className="flex min-h-11 min-w-28 items-center text-base font-bold sm:text-xl"><Logo /></Link>
           <nav aria-label="Sections" className="hidden flex-1 lg:block">{list}</nav>
@@ -50,7 +51,7 @@ function Nav() {
           </div>
         </div>
       </header>
-      <nav aria-label="Sections" className="fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-20 rounded-full bg-glass p-1 shadow-lift backdrop-blur lg:hidden">{list}</nav>
+      <nav aria-label="Sections" className="site-tabs fixed inset-x-3 bottom-[max(12px,env(safe-area-inset-bottom))] z-20 rounded-full bg-glass p-1 shadow-lift backdrop-blur lg:hidden">{list}</nav>
     </>
   );
 }
@@ -86,7 +87,8 @@ function WakingNote() {
 
 function App() {
   const { ready, offline, refresh, user } = useSession();
-  const { pathname } = useLocation();
+  const shown = useShownLocation();
+  const { pathname } = shown;
   useEffect(() => { window.scrollTo(0, 0); }, [pathname]);
   // The two showroom pages are full screen and carry their own header.
   const showroom = pathname === '/' || pathname === '/services';
@@ -102,7 +104,7 @@ function App() {
       ) : !ready ? (
         <Page title="AutoFlow"><Loading /></Page>
       ) : (
-        <Routes key={pathname}>
+        <Routes key={pathname} location={shown}>
           <Route path="/garages" element={<Garages />} />
           <Route path="/sign-in" element={<SignIn />} />
           <Route path="/bookings" element={<Private note="Your bookings are kept with your account."><Bookings /></Private>} />

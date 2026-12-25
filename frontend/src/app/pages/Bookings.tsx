@@ -95,10 +95,10 @@ function LiveJob({ job, reload }: { job: CustomerJob; reload: () => Promise<void
   );
 }
 
-/** Shown from a month before the next full service is due. */
-function Reminders() {
+/** Shown from a month before the next full service is due, but not for a vehicle that is already booked in. */
+function Reminders({ booked }: { booked: string[] }) {
   const { data } = useLoad(() => api<{ vehicles: Vehicle[] }>('/vehicles'), 'vehicle-reminders');
-  const due = data?.vehicles.filter((v) => v.nextServiceDue && daysUntil(v.nextServiceDue) <= 30) ?? [];
+  const due = data?.vehicles.filter((v) => !booked.includes(v.plate) && v.nextServiceDue && daysUntil(v.nextServiceDue) <= 30) ?? [];
   return due.map((v) => (
     <div key={v.id} className="rise card flex flex-wrap items-center justify-between gap-3 p-4 lg:px-5">
       <p className="min-w-0 flex-1 basis-56">
@@ -173,7 +173,7 @@ export default function Bookings() {
       {data && open.length === 0 && (
         <Empty title="No booking open" note="Pick a garage to book your next service."><Link className="btn-primary" to="/garages">Find a garage</Link></Empty>
       )}
-      <Reminders />
+      {data && <Reminders booked={open.flatMap((j) => (j.vehicle ? [j.vehicle.plate] : []))} />}
       {open.map((job) => <LiveJob key={job.id} job={job} reload={reload} />)}
       {past.length > 0 && <History jobs={past} reload={reload} />}
     </Page>

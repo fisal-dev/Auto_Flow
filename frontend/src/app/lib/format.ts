@@ -5,6 +5,9 @@ export const rupees = (paise: number) => `₹${(paise / 100).toLocaleString('en-
 export const when = (iso: string) =>
   new Date(iso).toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
+/** For a list of steps: the day matters, the weekday and year do not. */
+export const moment = (iso: string) => new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+
 export const day = (iso: string) => new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
 
 /** Whole days from now until the date; negative once it has passed. */

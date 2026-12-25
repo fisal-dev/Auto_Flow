@@ -34,6 +34,12 @@
 .lift { transition: transform 200ms cubic-bezier(.23,1,.32,1); }
 .lift:active { transform: scale(.99); }
 
+/* Between pages: the old one fades, the new one fades in and rises a little, and the menu stays put. */
+.site-head { view-transition-name: site-head; }
+.site-tabs { view-transition-name: site-tabs; }
+::view-transition-old(root) { animation-duration: 120ms; animation-timing-function: ease-out; }
+::view-transition-new(root) { animation-duration: 240ms; animation-delay: 80ms; animation-timing-function: ease-out; }
+:active-view-transition main.rise { animation-delay: 80ms; }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 @keyframes pop { from { opacity: 0; transform: translateY(10px); filter: blur(4px); } }
 .rise { animation: rise 460ms cubic-bezier(.23,1,.32,1) both; }

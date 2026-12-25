@@ -1,4 +1,4 @@
-import { STATUS, when } from '../lib/format';
+import { moment, STATUS } from '../lib/format';
 import type { JobEvent, JobStatus } from '../lib/types';
 
 const STEPS: JobStatus[] = ['requested', 'accepted', 'in_progress', 'done', 'paid'];
@@ -40,7 +40,7 @@ export function Timeline({ status, events }: { status: JobStatus; events: JobEve
             <span className={`block text-[16px] leading-snug ${i === now ? 'font-semibold' : ''} ${row.done ? '' : 'text-ink2'}`}>{row.label}</span>
             {row.text && <span className="block text-sm text-ink2">{row.text}</span>}
           </span>
-          {row.at && <time dateTime={row.at} className="shrink-0 pt-0.5 text-right text-[13px] text-ink2">{new Date(row.at).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}<span className="sr-only">, {when(row.at)}</span></time>}
+          {row.at && <time dateTime={row.at} className="shrink-0 pt-0.5 text-right text-[13px] text-ink2">{moment(row.at)}</time>}
         </li>
       ))}
     </ol>
